@@ -6,11 +6,15 @@ import Conversation from "../models/conversationModel.js";
 
 const app = express();
 const server = http.createServer(app);
+// The frontend normally connects from the same origin (Vite proxy in
+// development, static files from this server in production), so CORS does
+// not apply. CLIENT_URL is only necessary when the frontend is hosted on
+// another origin (for example, Vercel).
 const io = new Server(server, {
 	cors: {
-		origin: "http://localhost:3000",
+		origin: process.env.CLIENT_URL || "http://localhost:3000",
 		methods: ["GET", "POST"],
-		credentials: true
+		credentials: true,
 	},
 });
 

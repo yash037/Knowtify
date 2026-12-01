@@ -13,56 +13,89 @@ Knowtify is a web app tailored for college environments, enabling college staff,
 - **Backend**: Node.js, Express.js, JWT Authentication
 - **Database and Cloud Storage**: MongoDB, Cloudinary
 
-## Installation and Setup
+## Project Structure
+
+```text
+Knowtify/
+├── backend/            Node.js + Express API and Socket.io server
+│   ├── controllers/    Request handlers (business logic)
+│   ├── models/         Mongoose schemas
+│   ├── routes/         URL-to-controller mapping
+│   ├── middlewares/    protectRoute (JWT check)
+│   ├── socket/         Socket.io server and online-user map
+│   ├── scripts/        seed.js (demo data)
+│   ├── vendor/         Local fix for a dependency that breaks on Node.js 25+
+│   └── server.js       Entry point
+├── frontend/           React + Vite application
+└── docs/               HLD, LLD, API reference and sequence diagrams
+```
+
+## Setup
 
 ### Prerequisites
-- Node.js
-- npm (Node Package Manager)
-- MongoDB account
-- Cloudinary account
+- Node.js 18 or later, and npm
+- A MongoDB database (MongoDB Atlas free tier works)
+- A Cloudinary account (optional, only for image uploads)
 
-### Steps to run the project
+### 1. Install packages
 
-1. **Clone the repository:**
-    ```sh
-    git clone https://github.com/yash037/Knowtify.git
-    cd knowtify
-    ```
+```sh
+cd backend && npm install
+cd ../frontend && npm install
+```
 
-2. **Install dependencies for both frontend and backend:**
-    ```sh
-    cd backend
-    npm install
-    cd ../notifPanel
-    npm install
-    ```
+### 2. Add `backend/.env`
 
-3. **Build the project:**
-    ```sh
-    cd backend
-    npm run build
-    cd ../notifPanel
-    npm run build
-    ```
+| Name | Required | Purpose |
+|------|----------|---------|
+| `PORT` | No (default `5000`) | Backend port. The frontend proxy expects `5000`. |
+| `MONGO_URI` | Yes | MongoDB connection string, for example `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/knowtify` |
+| `JWT_SECRET` | Yes | Long random text that signs login tokens. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Image uploads. Without them the app works, but uploads fail. |
+| `CLIENT_URL` | No | Allowed Socket.io origin, only if the frontend is hosted on a different origin. |
 
-4. **Add `.env` file in the `backend` folder with the following format:**
-    ```env
-    PORT=
-    MONGO_URI=
-    JWT_SECRET=
-    CLOUDINARY_CLOUD_NAME=
-    CLOUDINARY_API_KEY=
-    CLOUDINARY_API_SECRET=
-    ```
+Do not commit `.env`. It is in `backend/.gitignore`.
 
-5. **Start the development server:**
-    ```sh
-    cd backend
-    npm start
-    cd ../notifPanel
-    npm start
-    ```
+### 3. Start in development mode (two terminals)
 
+```sh
+cd backend && npm run dev      # API + Socket.io on http://localhost:5000 (nodemon)
+```
+
+```sh
+cd frontend && npm run dev     # app on http://localhost:3000
+```
+
+Open `http://localhost:3000`. Vite forwards `/api` and `/socket.io` to port 5000, so the browser uses one origin.
+Nodemon restarts the backend when a `.js` or `.json` file changes. It does not watch `.env`: after you change `.env`, type `rs` in the backend terminal.
+
+### 4. (Optional) Add demo data
+
+```sh
+cd backend && npm run seed         # 10 demo users with posts, replies, likes, follows and chats
+cd backend && npm run seed:clean   # remove the demo data only
+```
+
+Demo users have emails ending in `@seed.knowtify.dev` and share the password in `backend/scripts/seed.js` (`SEED_PASSWORD`). Real accounts are kept. The seed also makes each real account follow the demo users and gives it four chats.
+
+### Production
+
+```sh
+cd backend && npm run build   # installs packages and builds frontend/dist
+cd backend && npm start       # serves the API, the socket and frontend/dist on one port
+```
+
+On Render: root directory `backend`, build command `npm run build`, start command `npm start`.
+
+## Documentation
+
+| Document | Contents |
+|----------|----------|
+| [docs/hld.md](docs/hld.md) | High-level design: system context, containers, deployment, design decisions |
+| [docs/lld.md](docs/lld.md) | Low-level design: backend components, data model, auth, Socket.io events, frontend state |
+| [docs/api.md](docs/api.md) | All REST endpoints and sequence diagrams for the main flows |
+
+The diagrams use Mermaid, so GitHub shows them directly.
 
 ## Usage
 After completing the setup, you can start using Knowtify. College staff, seniors, and batch-mates can post notifications and interact with each other through the chat facility. Users can upvote posts to increase their visibility and engage in discussions under each post.

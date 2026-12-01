@@ -1,6 +1,9 @@
+// Load .env first: ES module imports run before the code in this file,
+// and socket.js reads process.env when it loads.
+import "dotenv/config";
 import path from "path";
+import { fileURLToPath } from "url";
 import express from "express";
-import dotenv from "dotenv";
 import connectDB from "./db/connectDB.js";
 import cookieParser from "cookie-parser";
 import userRoutes from "./routes/userRoutes.js";
@@ -11,10 +14,11 @@ import { app, server } from "./socket/socket.js";
 import job from "./cron/cron.js";
 import ensureChatBotExists from "./utils/helpers/ensureChatBotExists.js";
 
-dotenv.config();
-
 const PORT = process.env.PORT || 5000;
-const __dirname = path.resolve();
+// Resolve paths from this file, not from the working directory,
+// so the server works from any folder.
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDist = path.join(__dirname, "..", "frontend", "dist");
 
 // Cloudinary config
 cloudinary.config({
@@ -35,10 +39,8 @@ app.use("/api/messages", messageRoutes);
 
 // Serve frontend in production
 if (process.env.NODE_ENV === "production") {
-	app.use(express.static(path.join(__dirname, "/frontend/dist")));
-	app.get("*", (req, res) =>
-		res.sendFile(path.resolve(__dirname, "frontend", "dist", "index.html"))
-	);
+	app.use(express.static(frontendDist));
+	app.get("*", (req, res) => res.sendFile(path.join(frontendDist, "index.html")));
 }
 
 // ✅ This ensures everything (DB, bot, cron) is ready *before* server starts

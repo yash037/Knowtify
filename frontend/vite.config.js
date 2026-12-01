@@ -13,6 +13,12 @@ export default defineConfig({
 				changeOrigin: true,
 				secure: false,
 			},
+			// Socket.io (polling + WebSocket upgrade)
+			"/socket.io": {
+				target: "http://localhost:5000",
+				changeOrigin: true,
+				ws: true,
+			},
 		},
 	},
 });

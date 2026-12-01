@@ -15,7 +15,8 @@ export const SocketContextProvider = ({ children }) => {
 	const user = useRecoilValue(userAtom);
 
 	useEffect(() => {
-		const socket = io("http://localhost:5000", {
+		// Same origin as the page. In development, Vite proxies /socket.io to the backend.
+		const socket = io("/", {
 			query: {
 				userId: user?._id,
 			},
