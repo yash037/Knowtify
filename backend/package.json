@@ -4,9 +4,11 @@
 	"description": "",
 	"main": "server.js",
 	"scripts": {
-	  "dev": "cross-env NODE_ENV=development nodemon backend/server.js",
-	  "start": "cross-env NODE_ENV=production node backend/server.js",
-	  "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend"
+	  "dev": "cross-env NODE_ENV=development nodemon server.js",
+	  "start": "cross-env NODE_ENV=production node server.js",
+	  "build": "npm install && npm install --prefix ../frontend && npm run build --prefix ../frontend",
+	  "seed": "node scripts/seed.js",
+	  "seed:clean": "node scripts/seed.js --clean"
 	},
 	"type": "module",
 	"keywords": [],
@@ -26,6 +28,9 @@
 	"devDependencies": {
 	  "nodemon": "^3.0.1",
 	  "cross-env": "^7.0.3"
+	},
+	"overrides": {
+	  "buffer-equal-constant-time": "file:./vendor/buffer-equal-constant-time"
 	}
   }
   

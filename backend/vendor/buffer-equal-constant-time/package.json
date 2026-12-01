@@ -1,0 +1,7 @@
+{
+	"name": "buffer-equal-constant-time",
+	"version": "1.0.1-knowtify.1",
+	"description": "Local replacement that works on Node.js 25+ (no SlowBuffer). See index.js.",
+	"main": "index.js",
+	"license": "BSD-3-Clause"
+}
